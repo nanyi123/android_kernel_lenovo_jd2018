@@ -2782,7 +2782,9 @@ static int smb2_probe(struct platform_device *pdev)
 	}
 
 	asus_regist_adc_gpios(pdev);
+#if 0 /* jd2018: use native Qualcomm smb2_hw_init instead of ASUS probe overrides */
 	asus_probe_pmic_settings(chg);
+#endif
 
 ////ASUS FEATURES ---
 
@@ -2856,6 +2858,7 @@ cleanup:
 #define JEITA_MINIMUM_INTERVAL (30)
 static int smb2_resume(struct device *dev)
 {
+#if 0 /* jd2018: use native Qualcomm JEITA instead of ASUS 60s RTC poll */
 	struct timespec mtNow;
 	int nextJEITAinterval;
 
@@ -2877,6 +2880,7 @@ static int smb2_resume(struct device *dev)
 		smblib_asus_monitor_start(smbchg_dev, nextJEITAinterval * 1000);
 		asus_smblib_relax(smbchg_dev);
 	}
+#endif
 	return 0;
 }
 //ASUS BSP Austin_T : Add suspend/resume function +++

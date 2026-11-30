@@ -1394,21 +1394,7 @@ override_suspend_config:
 	override = true;
 	if (icl_ua == INT_MAX) {
 		/* remove override if no voters - hw defaults is desired */
-		CHG_DBG_E("%s: Set ICL for customization, override: %d\n", __func__,override);
-
-		/* WeiYu ++ unknown AC low current
-			fix unknown AC low current input via 0x1366 and 0x1370;
-			Seems it works on modify both 0x1366 and 0x1370;
-			The following is 0x1366 part;
-			[concern] It may affect AC which to be unknown at initial 
-			[pattern] unknown AC low current occurs at scenario trasnsition
-		*/
-		if(chg->real_charger_type==POWER_SUPPLY_TYPE_UNKNOWN){
-			override = false;
-			CHG_DBG_EVT("%s: modify for unknown AC, override: %d\n", __func__,override);
-		}
-		//override = false;
-
+		override = false;
 	} else if (chg->typec_mode == POWER_SUPPLY_TYPEC_SOURCE_DEFAULT) {
 		if (chg->real_charger_type == POWER_SUPPLY_TYPE_USB)
 			/* For std cable with type = SDP never override */
@@ -1420,11 +1406,6 @@ override_suspend_config:
 			 * current is not 1500mA
 			 */
 			override = false;
-	}
-
-	if(g_CDP_WA >= 2){
-		override = true;
-		CHG_DBG_WA("CDP enable override %d\n", (int)override);
 	}
 	/* enforce override */
 	rc = smblib_masked_write(chg, USBIN_ICL_OPTIONS_REG,
@@ -6015,6 +5996,7 @@ void smblib_usb_plugin_hard_reset_locked(struct smb_charger *chg)
 		}
 	}
 
+#if 0 /* jd2018: use native Qualcomm USB plugin flow instead of ASUS flow */
 //ASUS BSP Austin_T +++
 	CHG_DBG_EVT("%s: start, vbus_rising = %d flow_processing %d\n", __func__, vbus_rising,asus_flow_processing);
 
@@ -6036,6 +6018,7 @@ void smblib_usb_plugin_hard_reset_locked(struct smb_charger *chg)
 		asus_typec_removal_function(chg);
 	}
 //ASUS BSP Austin_T ---
+#endif
 
 	power_supply_changed(chg->usb_psy);
 	smblib_dbg(chg, PR_INTERRUPT, "IRQ: usbin-plugin %s\n",
@@ -6113,6 +6096,7 @@ void smblib_usb_plugin_locked(struct smb_charger *chg)
 			smblib_err(chg, "Couldn't disable DPDM rc=%d\n", rc);
 	}
 
+#if 0 /* jd2018: use native Qualcomm USB plugin flow instead of ASUS flow */
 //ASUS BSP Austin_T +++
 	CHG_DBG_EVT("%s: start, vbus_rising = %d flow_processing %d\n", __func__, vbus_rising,asus_flow_processing);
 
@@ -6141,6 +6125,7 @@ void smblib_usb_plugin_locked(struct smb_charger *chg)
 		asus_typec_removal_function(chg);
 	}
 //ASUS BSP Austin_T ---
+#endif
 	if (chg->connector_type == POWER_SUPPLY_CONNECTOR_MICRO_USB)
 		smblib_micro_usb_plugin(chg, vbus_rising);
 
@@ -6348,6 +6333,7 @@ static void smblib_handle_hvdcp_3p0_auth_done(struct smb_charger *chg,
 	/* the APSD done handler will set the USB supply type */
 	apsd_result = smblib_get_apsd_result(chg);
 
+#if 0 /* jd2018: skip ASUS QC2/QC3 workarounds */
 	if(ASUS_ADAPTER_ID == OTHERS && apsd_result->pst ==POWER_SUPPLY_TYPE_USB_HVDCP){
 		g_asus_QC2_WA = 1;
 		CHG_DBG_WA("WA for QC2 ICL error\n");
@@ -6410,6 +6396,7 @@ static void smblib_handle_hvdcp_3p0_auth_done(struct smb_charger *chg,
 		power_supply_changed(chg->batt_psy);
 	}
 	// g_asus_QC3_WA -
+#endif
 		
 	smblib_dbg(chg, PR_INTERRUPT, "IRQ: hvdcp-3p0-auth-done rising; %s detected\n",
 		   apsd_result->name);
