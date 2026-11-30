@@ -92,11 +92,11 @@
 
 &soc {
 	qcom,rmnet-ipa {
-		status = "disabled";
+		/delete-property/ qcom,ipa-napi-enable;
 	};
 };
 
-&ipa_hw {
+&ipa_smmu_wlan {
 	status = "disabled";
 };
 
