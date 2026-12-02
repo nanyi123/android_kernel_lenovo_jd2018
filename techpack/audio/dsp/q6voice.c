@@ -2528,11 +2528,10 @@ static void voc_get_tx_rx_topology(struct voice_data *v,
 	}
 
 	/*
-	 * Stock jd2018 ADSP rejects TX CVP topology 0x10f74/0x10f72 on
-	 * INT3_MI2S_TX with ADSP_EFAILED during TOPOLOGY_COMMIT. Fall back
-	 * to NONE while keeping RX topology intact.
+	 * Stock jd2018 ADSP rejects/stalls TX CVP topologies 0x10f74 and 0x10f89
+	 * on INT3_MI2S_TX. Fall back to NONE while keeping RX topology intact.
 	 */
-	*tx_topology_id = (tx_id == 0x10f74) ?
+	*tx_topology_id = (tx_id == 0x10f74 || tx_id == 0x10f89) ?
 		VSS_IVOCPROC_TOPOLOGY_ID_NONE : tx_id;
 	*rx_topology_id = rx_id;
 }
