@@ -2527,7 +2527,13 @@ static void voc_get_tx_rx_topology(struct voice_data *v,
 		rx_id = voice_get_topology(CVP_VOC_RX_TOPOLOGY_CAL);
 	}
 
-	*tx_topology_id = tx_id;
+	/*
+	 * Stock jd2018 ADSP rejects TX CVP topology 0x10f74/0x10f72 on
+	 * INT3_MI2S_TX with ADSP_EFAILED during TOPOLOGY_COMMIT. Fall back
+	 * to NONE while keeping RX topology intact.
+	 */
+	*tx_topology_id = (tx_id == 0x10f74) ?
+		VSS_IVOCPROC_TOPOLOGY_ID_NONE : tx_id;
 	*rx_topology_id = rx_id;
 }
 
@@ -2988,11 +2994,14 @@ static int voice_send_cvp_create_cmd(struct voice_data *v)
 						 VSS_IVOCPROC_PORT_ID_NONE;
 	}
 
-	pr_debug("tx_topology: %d tx_port_id=%d, rx_port_id=%d, mode: 0x%x\n",
+	pr_debug("%s: tx_topology=0x%x rx_topology=0x%x tx_port=0x%x rx_port=0x%x mode=0x%x ec_ref=0x%x\n",
+		__func__,
 		cvp_session_cmd.cvp_session.tx_topology_id,
+		cvp_session_cmd.cvp_session.rx_topology_id,
 		cvp_session_cmd.cvp_session.tx_port_id,
 		cvp_session_cmd.cvp_session.rx_port_id,
-		cvp_session_cmd.cvp_session.vocproc_mode);
+		cvp_session_cmd.cvp_session.vocproc_mode,
+		cvp_session_cmd.cvp_session.ec_ref_port_id);
 	pr_debug("rx_topology: %d, profile_id: 0x%x, pkt_size: %d\n",
 		cvp_session_cmd.cvp_session.rx_topology_id,
 		cvp_session_cmd.cvp_session.profile_id,
@@ -4778,6 +4787,12 @@ static int voice_send_cvp_media_format_cmd(struct voice_data *v,
 		goto done;
 	}
 
+	pr_debug("%s: type=%d port=0x%x ch=%d bps=%d sr=%d map=[%d,%d]\n",
+		__func__, param_type, media_fmt_info.port_id,
+		media_fmt_info.num_channels, media_fmt_info.bits_per_sample,
+		media_fmt_info.sample_rate,
+		media_fmt_info.channel_mapping[0],
+		media_fmt_info.channel_mapping[1]);
 	ret = voice_pack_and_set_cvp_param(v, param_hdr,
 					   (u8 *) &media_fmt_info);
 	if (ret)

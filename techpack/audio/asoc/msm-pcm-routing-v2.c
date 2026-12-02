@@ -2455,9 +2455,13 @@ static void msm_pcm_routing_process_voice(u16 reg, u16 val, int set)
 			voc_be_media_format.sample_rate =
 						msm_bedais[reg].sample_rate;
 			voc_be_media_format.bits_per_sample =
-						msm_bedais[reg].format;
+				snd_pcm_format_width(msm_bedais[reg].format);
+			if (voc_be_media_format.bits_per_sample <= 0)
+				voc_be_media_format.bits_per_sample = 16;
 			/* Defaulting this to 1 for voice call usecases */
 			voc_be_media_format.channel_mapping[0] = 1;
+			if (voc_be_media_format.num_channels >= 2)
+				voc_be_media_format.channel_mapping[1] = 2;
 
 			voc_set_device_config(session_id, path_type,
 					      &voc_be_media_format);
@@ -31783,9 +31787,14 @@ static int msm_pcm_routing_prepare(struct snd_pcm_substream *substream)
 			voc_be_media_format.port_id = bedai->port_id;
 			voc_be_media_format.num_channels = bedai->channel;
 			voc_be_media_format.sample_rate = bedai->sample_rate;
-			voc_be_media_format.bits_per_sample = bedai->format;
+			voc_be_media_format.bits_per_sample =
+				snd_pcm_format_width(bedai->format);
+			if (voc_be_media_format.bits_per_sample <= 0)
+				voc_be_media_format.bits_per_sample = 16;
 			/* Defaulting this to 1 for voice call usecases */
 			voc_be_media_format.channel_mapping[0] = 1;
+			if (voc_be_media_format.num_channels >= 2)
+				voc_be_media_format.channel_mapping[1] = 2;
 
 			voc_set_device_config(session_id, voc_path_type,
 					      &voc_be_media_format);
@@ -31805,10 +31814,15 @@ static int msm_pcm_routing_prepare(struct snd_pcm_substream *substream)
 		/* Get format info for ec ref port from msm_bedais[] */
 		voc_be_media_format.port_id = bedai->port_id;
 		voc_be_media_format.num_channels = bedai->channel;
-		voc_be_media_format.bits_per_sample = bedai->format;
+		voc_be_media_format.bits_per_sample =
+			snd_pcm_format_width(bedai->format);
+		if (voc_be_media_format.bits_per_sample <= 0)
+			voc_be_media_format.bits_per_sample = 16;
 		voc_be_media_format.sample_rate = bedai->sample_rate;
 		/* Defaulting this to 1 for voice call usecases */
 		voc_be_media_format.channel_mapping[0] = 1;
+		if (voc_be_media_format.num_channels >= 2)
+			voc_be_media_format.channel_mapping[1] = 2;
 		voc_set_ext_ec_ref_media_fmt_info(&voc_be_media_format);
 		pr_debug("%s: EC Ref media format info set to port_id=%d, num_channels=%d, bits_per_sample=%d, sample_rate=%d\n",
 			 __func__, voc_be_media_format.port_id,
