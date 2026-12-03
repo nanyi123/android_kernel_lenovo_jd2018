@@ -113,13 +113,6 @@ setup_io_tlb_npages(char *str)
 		io_tlb_nslabs = simple_strtoul(str, &str, 0);
 		/* avoid tail segment of size < IO_TLB_SEGSIZE */
 		io_tlb_nslabs = ALIGN(io_tlb_nslabs, IO_TLB_SEGSIZE);
-		/*
-		 * jd2018: bootloader passes swiotlb=1 (256KB), which starves
-		 * 32-bit DMA devices like IPA (qcom,iommu-dma = "bypass") on
-		 * 6GB RAM (>4GB phys). Enforce at least 64MB (32768 slabs).
-		 */
-		if (io_tlb_nslabs < 32768)
-			io_tlb_nslabs = 32768;
 	}
 	if (*str == ',')
 		++str;

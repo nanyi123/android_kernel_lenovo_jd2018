@@ -94,6 +94,18 @@
 	qcom,rmnet-ipa {
 		/delete-property/ qcom,ipa-napi-enable;
 	};
+
+	qcom,icnss@18800000 {
+		qcom,iommu-dma = "fastmap";
+	};
+};
+
+&ipa_smmu_ap {
+	qcom,iommu-dma = "fastmap";
+};
+
+&ipa_smmu_uc {
+	qcom,iommu-dma = "fastmap";
 };
 
 &ipa_smmu_wlan {
