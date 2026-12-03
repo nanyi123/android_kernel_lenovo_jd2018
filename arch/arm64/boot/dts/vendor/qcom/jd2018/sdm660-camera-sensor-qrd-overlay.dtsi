@@ -159,7 +159,7 @@
 		qcom,cam-power-seq-delay = <0 1 0>;
 		qcom,sensor-position = <0>;
 		qcom,sensor-mode = <0>;
-		status = "ok";
+		status = "disabled";
 		clocks = <&clock_mmss MCLK0_CLK_SRC>,
 						<&clock_mmss MMSS_CAMSS_MCLK0_CLK>;
 		clock-names = "cam_src_clk", "cam_clk";
@@ -167,7 +167,6 @@
 	};
 
 	qcom,camera@0 {
-		qcom,ois-src = <&ois2>;
 		cam_vdig-supply = <&pm660_s5>;
 		cam_vaf-supply = <&pm660l_l8>;
 		qcom,cam-vreg-name = "cam_vio", "cam_vana", "cam_vdig", "cam_vaf";

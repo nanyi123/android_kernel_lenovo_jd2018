@@ -112,3 +112,13 @@
 	status = "disabled";
 };
 
+&thermal_zones {
+	quiet-therm-step {
+		cooling-maps {
+			skin_cpu4 {
+				cooling-device = <&CPU4 THERMAL_NO_LIMIT 4>;
+			};
+		};
+	};
+};
+

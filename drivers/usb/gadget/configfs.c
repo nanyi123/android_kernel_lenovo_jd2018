@@ -780,7 +780,8 @@ static ssize_t gadget_strings_serialnumber_store(struct config_item *item, const
 	int ret;
 
 	printk("%s %s\n", __func__, page);
-	if(page[0] >= 0x30 && page[0] <= 0x5a) {
+	if ((page[0] >= 0x30 && page[0] <= 0x5a) ||
+			(page[0] >= 0x61 && page[0] <= 0x7a)) {
 		printk("%s valid\n", __func__);
 		ret = usb_string_copy(page, &gs->serialnumber);
 	} else {
