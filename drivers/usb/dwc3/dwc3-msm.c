@@ -4755,8 +4755,21 @@ static void dwc3_otg_sm_work(struct work_struct *w)
 		/* fall-through */
 	case DRD_STATE_IDLE:
 		if (test_bit(WAIT_FOR_LPM, &mdwc->inputs)) {
-			dev_dbg(mdwc->dev, "still not in lpm, wait.\n");
-			break;
+			if (!pm_runtime_suspended(mdwc->dev))
+				pm_runtime_suspend(mdwc->dev);
+			if (test_bit(WAIT_FOR_LPM, &mdwc->inputs)) {
+				if (test_bit(B_SESS_VLD, &mdwc->inputs) ||
+						!test_bit(ID, &mdwc->inputs)) {
+					dev_warn(mdwc->dev,
+						"LPM not reached before reconnect, resetting block\n");
+					dwc3_msm_block_reset(mdwc, true);
+					clear_bit(WAIT_FOR_LPM, &mdwc->inputs);
+				} else {
+					dev_dbg(mdwc->dev, "still not in lpm, wait.\n");
+					pm_request_autosuspend(mdwc->dev);
+					break;
+				}
+			}
 		}
 
 		if (!test_bit(ID, &mdwc->inputs)) {
