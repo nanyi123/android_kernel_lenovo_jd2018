@@ -4763,6 +4763,7 @@ static void dwc3_otg_sm_work(struct work_struct *w)
 					dev_warn(mdwc->dev,
 						"LPM not reached before reconnect, resetting block\n");
 					dwc3_msm_block_reset(mdwc, true);
+					dwc3_msm_power_collapse_por(mdwc);
 					clear_bit(WAIT_FOR_LPM, &mdwc->inputs);
 				} else {
 					dev_dbg(mdwc->dev, "still not in lpm, wait.\n");
