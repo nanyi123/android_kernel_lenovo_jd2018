@@ -989,7 +989,7 @@ asmlinkage __visible void __init start_kernel(void)
 	splash_map_once();	/* 控制台: 一次性映射 fb, 之后 printk 直接滚屏 */
 	splash_heartbeat_start();	/* 心跳计时器: 内核存活的时间轴 */
 	lenovo_splash_clear();
-	lenovo_splash_status(0, "SYSTEM", "Lenovo Z5 Android 14 crDroid", 0xFF00FFFF);
+	lenovo_splash_status(0, "SYSTEM", "Lenovo Z5 Android 16 crDroid", 0xFF00FFFF);
 	lenovo_splash_status(1, "KERNEL", "Linux 4.19.315 userdebug", 0xFFFFFFFF);
 	lenovo_splash_status(2, "STAGE", "mm_init & sched_init ready", 0xFFFFFF00);
 	lenovo_splash_status(3, "CALL", "start_kernel", 0xFF00FF00);
@@ -1525,7 +1525,7 @@ static int __ref kernel_init(void *unused)
 	rcu_end_inkernel_boot();
 
 	if (ramdisk_execute_command) {
-		lenovo_splash_status(6, "INIT", "EXEC /init (Android 14)", 0xFF00FF00);
+		lenovo_splash_status(6, "INIT", "EXEC /init (Android 16)", 0xFF00FF00);
 		lenovo_splash_trace_reset();
 		lenovo_splash_trace("[INIT] Calling run_init_process(/init)...", 0xFF00FF00);
 		ret = run_init_process(ramdisk_execute_command);
